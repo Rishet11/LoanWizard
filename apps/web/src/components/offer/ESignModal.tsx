@@ -14,31 +14,32 @@ interface ESignModalProps {
 }
 
 export function ESignModal({ open, onClose, sessionId, onAccepted }: ESignModalProps) {
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [code, setCode] = useState(['', '', '', '', '', '']);
   const [state, setState] = useState<'input' | 'loading' | 'success'>('input');
   const refs = Array.from({ length: 6 }, () => useRef<HTMLInputElement>(null));
 
   function handleDigit(i: number, val: string) {
-    const digits = [...otp];
+    const digits = [...code];
     digits[i] = val.replace(/\D/, '').slice(-1);
-    setOtp(digits);
+    setCode(digits);
     if (val && i < 5) refs[i + 1].current?.focus();
   }
 
   function handleKeyDown(i: number, e: React.KeyboardEvent) {
-    if (e.key === 'Backspace' && !otp[i] && i > 0) refs[i - 1].current?.focus();
+    if (e.key === 'Backspace' && !code[i] && i > 0) refs[i - 1].current?.focus();
   }
 
   async function handleSubmit() {
-    const code = otp.join('');
-    if (code.length !== 6) return;
+    const demoCode = code.join('');
+    if (demoCode.length !== 6) return;
     setState('loading');
     try {
-      await fetch(`/api/session/${sessionId}/accept`, {
+      const response = await fetch(`/api/session/${sessionId}/accept`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ otp: code }),
+        body: JSON.stringify({ code: demoCode }),
       });
+      if (!response.ok) throw new Error('prototype acceptance failed');
       setState('success');
       setTimeout(onAccepted, 1500);
     } catch {
@@ -49,18 +50,18 @@ export function ESignModal({ open, onClose, sessionId, onAccepted }: ESignModalP
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
-        <DialogTitle>Sign your agreement</DialogTitle>
+        <DialogTitle>Confirm the demo outcome</DialogTitle>
         <DialogDescription>
-          Enter the 6-digit code sent to your registered mobile to confirm acceptance.
+          Enter any six digits. No OTP is sent, and this does not create a loan agreement.
         </DialogDescription>
 
         {state === 'input' && (
           <>
             <div className="bg-(--color-muted)/5 rounded-[var(--radius-md)] p-4 text-xs text-(--color-muted) mb-5">
-              I, the applicant, agree to the loan terms as stated in the Key Fact Statement. This digital signature is binding per the IT Act 2000.
+              This records a prototype acceptance event so you can review the final screen. It is not an electronic signature or a lender approval.
             </div>
             <div className="flex gap-2 justify-center mb-5">
-              {otp.map((d, i) => (
+              {code.map((d, i) => (
                 <input
                   key={i}
                   ref={refs[i]}
@@ -71,12 +72,12 @@ export function ESignModal({ open, onClose, sessionId, onAccepted }: ESignModalP
                   onChange={(e) => handleDigit(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
                   className="w-10 h-12 text-center text-xl font-bold border border-(--color-muted)/30 rounded-[var(--radius-sm)] bg-(--color-surface) text-(--color-fg) focus:border-(--color-brand) focus:outline-none"
-                  aria-label={`OTP digit ${i + 1}`}
+                  aria-label={`Demo code digit ${i + 1}`}
                 />
               ))}
             </div>
-            <Button className="w-full" onClick={handleSubmit} disabled={otp.join('').length !== 6}>
-              Confirm acceptance
+            <Button className="w-full" onClick={handleSubmit} disabled={code.join('').length !== 6}>
+              Complete demo
             </Button>
           </>
         )}
@@ -84,14 +85,14 @@ export function ESignModal({ open, onClose, sessionId, onAccepted }: ESignModalP
         {state === 'loading' && (
           <div className="flex flex-col items-center py-8 gap-4">
             <Spinner className="w-8 h-8" />
-            <p className="text-sm text-(--color-muted)">Registering your acceptance…</p>
+            <p className="text-sm text-(--color-muted)">Recording the demo outcome...</p>
           </div>
         )}
 
         {state === 'success' && (
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center py-8 gap-3">
             <CheckCircle size={48} className="text-(--color-success)" />
-            <p className="font-semibold text-(--color-fg)">Accepted!</p>
+            <p className="font-semibold text-(--color-fg)">Demo outcome recorded</p>
           </motion.div>
         )}
       </DialogContent>

@@ -12,24 +12,35 @@ export default function ConsentPage({ params }: { params: { id: string } }) {
   const [consents, setConsents] = useState<Consent[]>([]);
   const [showForget, setShowForget] = useState(false);
   const [forgotten, setForgotten] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    fetch(`/api/admin/sessions/${params.id}`)
+    fetch(`/api/consent/${params.id}`)
       .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d?.consentRecords) setConsents(d.consentRecords); });
+      .then((d) => { if (d?.consent_records) setConsents(d.consent_records); });
   }, [params.id]);
 
   function downloadData() {
     const blob = new Blob([JSON.stringify({ session_id: params.id, consents }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `data-${params.id}.json`; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = `consents-${params.id}.json`; a.click();
     URL.revokeObjectURL(url);
   }
 
   async function requestForget() {
-    await fetch(`/api/consent/${params.id}/forget`, { method: 'POST' });
-    setForgotten(true);
-    setShowForget(false);
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      const response = await fetch(`/api/consent/${params.id}/forget`, { method: 'POST' });
+      if (!response.ok) throw new Error('delete failed');
+      setForgotten(true);
+      setShowForget(false);
+    } catch {
+      setDeleteError('The configured database could not delete this session.');
+    } finally {
+      setDeleting(false);
+    }
   }
 
   if (forgotten) {
@@ -37,8 +48,8 @@ export default function ConsentPage({ params }: { params: { id: string } }) {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CheckCircle2 size={48} className="text-(--color-success) mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-(--color-fg) mb-2">Deletion request submitted</h1>
-          <p className="text-(--color-muted)">Your data will be deleted within 30 days per DPDP Act 2023.</p>
+          <h1 className="text-xl font-bold text-(--color-fg) mb-2">Session data deleted</h1>
+          <p className="text-(--color-muted)">The session and its linked records were removed from the configured database.</p>
         </div>
       </div>
     );
@@ -51,10 +62,10 @@ export default function ConsentPage({ params }: { params: { id: string } }) {
 
       <div className="flex gap-3 mb-8">
         <Button variant="secondary" size="sm" onClick={downloadData}>
-          <Download size={14} /> Download my data
+          <Download size={14} /> Download consent records
         </Button>
         <Button variant="danger" size="sm" onClick={() => setShowForget(true)}>
-          <Trash2 size={14} /> Request deletion
+          <Trash2 size={14} /> Delete session data
         </Button>
       </div>
 
@@ -78,7 +89,7 @@ export default function ConsentPage({ params }: { params: { id: string } }) {
                   </div>
                   <p className="text-sm text-(--color-muted) italic">"{c.verbalText}"</p>
                   <p className="text-xs text-(--color-muted) mt-1 font-mono">
-                    Hash: {btoa(c.id + c.timestamp).slice(0, 16)}…
+                    Record reference: {btoa(c.id + c.timestamp).slice(0, 16)}...
                   </p>
                 </div>
               </div>
@@ -89,12 +100,15 @@ export default function ConsentPage({ params }: { params: { id: string } }) {
 
       <Dialog open={showForget} onOpenChange={(o) => !o && setShowForget(false)}>
         <DialogContent>
-          <DialogTitle>Request data deletion</DialogTitle>
+          <DialogTitle>Delete session data</DialogTitle>
           <DialogDescription>
-            This will permanently erase your personal data including transcripts, video references, and CV signals from our systems within 30 days.
+            This permanently removes the session, consent records, transcripts, video references, perception signals, and decision records from the configured database.
           </DialogDescription>
+          {deleteError && <p className="text-sm text-(--color-danger) mt-3">{deleteError}</p>}
           <div className="flex gap-3 mt-4">
-            <Button variant="danger" className="flex-1" onClick={requestForget}>Yes, delete my data</Button>
+            <Button variant="danger" className="flex-1" onClick={requestForget} disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete session data'}
+            </Button>
             <Button variant="secondary" className="flex-1" onClick={() => setShowForget(false)}>Cancel</Button>
           </div>
         </DialogContent>

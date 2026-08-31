@@ -32,7 +32,7 @@ async function buildInputFromPrisma(sessionId: string) {
     ? cvSignals.filter((s) => s.facePresent).length / cvSignals.length
     : 0;
 
-  // texture_score_avg — average of non-null texture scores, defaulting to 0.85
+  // Average non-null texture scores, defaulting to 0.85.
   const textureScores = cvSignals
     .map((s) => s.textureScore)
     .filter((v): v is number => v != null);
@@ -60,7 +60,7 @@ async function buildInputFromPrisma(sessionId: string) {
   };
 }
 
-// POST — compute offer from ML service, persist to DB
+// POST: compute an offer from the ML service and persist it.
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
   const input = await buildInputFromPrisma(params.id);
   if (!input) {
@@ -85,7 +85,7 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
   }
 }
 
-// GET — return persisted offer (for offer page on refresh/direct nav)
+// GET: return the persisted offer for refreshes and direct navigation.
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await prisma.session.findUnique({
     where: { id: params.id },

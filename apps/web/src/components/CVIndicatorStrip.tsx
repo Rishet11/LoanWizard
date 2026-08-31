@@ -11,7 +11,7 @@ export function CVIndicatorStrip({ signal }: { signal: CVSignal | null }) {
     <div className="flex gap-4 text-sm px-4 py-2 bg-white border-t border-gray-200">
       <Indicator label="Face" ok={face} text={face ? 'Detected' : 'Not detected'} />
       <Indicator label="Liveness" ok={liveness > 0.7} text={`${Math.round(liveness * 100)}%`} />
-      <Indicator label="Est. Age" ok={age !== null && age !== undefined} text={age ? `~${Math.round(age)}` : '—'} />
+      <Indicator label="Est. Age" ok={age !== null && age !== undefined} text={age ? `~${Math.round(age)}` : 'Not available'} />
     </div>
   );
 }

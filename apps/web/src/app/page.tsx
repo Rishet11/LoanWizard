@@ -25,7 +25,7 @@ function useClock() {
   return t;
 }
 
-// gentle jitter around a base so gauges feel "live"
+// Gentle jitter keeps the scripted gauges visually active.
 function useJitter(base: number, amp: number, decimals = 2) {
   const [v, setV] = useState(base);
   useEffect(() => {
@@ -80,12 +80,12 @@ export default function OperatorConsole() {
       <div className="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-5 py-4 grid gap-3
                       lg:grid-cols-[280px_1fr_280px] lg:grid-rows-[1fr_auto]">
         {/* Left rail: input signals */}
-        <Panel label="PERCEPTION SIGNALS" tag="cam-01" className="lg:row-span-1">
+        <Panel label="SIMULATED PERCEPTION" tag="demo data" className="lg:row-span-1">
           <div className="flex flex-col gap-5 h-full justify-center">
             <SignalGauge icon={ScanFace} name="LIVENESS" base={0.92} amp={0.02} good />
             <SignalGauge icon={ShieldCheck} name="FRAUD RISK" base={0.16} amp={0.03} invert />
             <SignalGauge icon={FileCheck2} name="DOC MATCH" base={0.97} amp={0.01} good />
-            <Readout rows={[['blink', 'detected'], ['head-pose', 'tracking'], ['texture', 'real']]} />
+            <Readout rows={[['blink', 'scripted'], ['head-pose', 'scripted'], ['texture', 'simulated']]} />
           </div>
         </Panel>
 
@@ -97,7 +97,7 @@ export default function OperatorConsole() {
         </div>
 
         {/* Right rail: decision */}
-        <Panel label="DECISION ENGINE" tag="risk v1.2" className="lg:row-span-1">
+        <Panel label="MOCK DECISION" tag="illustrative" className="lg:row-span-1">
           <div className="flex flex-col gap-5 h-full justify-center">
             <BigStat k="RISK BAND" v="B" sub="low" />
             <BigStat k="OFFERED RATE" v="12.0%" sub="p.a. fixed" accent />
@@ -118,10 +118,7 @@ export default function OperatorConsole() {
 /* ─────────── status bar ─────────── */
 
 function StatusBar({ clock }: { clock: string }) {
-  const leds = [
-    { l: 'ENGINE', ok: true }, { l: 'CAMERA', ok: true },
-    { l: 'BUREAUS', ok: true }, { l: 'KYC', ok: true },
-  ];
+  const labels = ['DEMO', 'SCRIPTED INPUT', 'MOCK OFFER', 'LOCAL ML OPTIONAL'];
   return (
     <header className="border-b border-(--color-bg)/12 bg-black/20">
       <div className="max-w-[1400px] mx-auto px-4 h-12 flex items-center justify-between gap-4">
@@ -138,14 +135,14 @@ function StatusBar({ clock }: { clock: string }) {
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-3">
-            {leds.map((d) => (
-              <span key={d.l} className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-(--color-bg)/50">
+            {labels.map((label) => (
+              <span key={label} className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-(--color-bg)/50">
                 <motion.span
-                  className="w-1.5 h-1.5 rounded-full bg-(--color-success)"
+                  className="w-1.5 h-1.5 rounded-full bg-(--color-accent)"
                   animate={{ opacity: [1, 0.35, 1] }}
                   transition={{ duration: 2, repeat: Infinity, delay: Math.random() }}
                 />
-                {d.l}
+                {label}
               </span>
             ))}
           </div>
@@ -228,7 +225,7 @@ function Marquee() {
   return (
     <div className="flex items-stretch overflow-hidden rounded-[var(--radius-sm)] border border-(--color-bg)/10 bg-black/15">
       <span className="shrink-0 flex items-center px-2.5 text-[9px] uppercase tracking-[0.2em] text-(--color-bg)/45 border-r border-(--color-bg)/10 bg-black/20">
-        simulated metrics
+        illustrative metrics
       </span>
       <div className="overflow-hidden">
         <div className="ticker-track flex w-max gap-8 py-1.5 px-3 text-[10px] tracking-wide text-(--color-bg)/55">
@@ -260,7 +257,7 @@ function VideoModule() {
         <span className="flex items-center gap-1.5"><Radio size={11} className="text-(--color-accent)" /> 1080p · 30fps</span>
       </div>
 
-      {/* honesty marker — this landing feed is an illustrative preview; the live session runs the real pipeline */}
+      {/* This landing feed is an illustrative preview. */}
       <div className="absolute top-9 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
         <span className="px-2.5 py-1 rounded-full text-[9px] uppercase tracking-[0.25em] bg-black/45 text-(--color-bg)/75 border border-(--color-bg)/15 backdrop-blur-sm">
           simulated preview
@@ -297,10 +294,10 @@ function Headline({ t }: { t: (k: string) => string }) {
   return (
     <div className="rounded-[var(--radius-md)] border border-(--color-bg)/10 bg-(--color-bg)/[0.03] px-4 py-3.5">
       <p className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-semibold leading-tight text-(--color-bg)">
-        A loan decision, <span className="text-(--color-accent)">settled in minutes.</span>
+        Explore the flow, <span className="text-(--color-accent)">then inspect the local pipeline.</span>
       </p>
       <p className="text-[12px] text-(--color-bg)/55 mt-1.5 max-w-lg leading-relaxed">
-        {t('landing.sub')} You speak, the camera verifies, the model prices. Watch it decide in real time, then start your own.
+        {t('landing.sub')} Run the project locally to test the camera and Keras paths.
       </p>
     </div>
   );
@@ -349,10 +346,10 @@ function CommandBar({ loading, startSession, cta }: { loading: boolean; startSes
   const fields = ['name ✓', 'employment ✓', 'income ✓', 'amount ✓', 'cibil 763'];
   return (
     <div className="rounded-[var(--radius-md)] border border-(--color-bg)/12 bg-(--color-bg)/[0.03] p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-      {/* ledger feed */}
+      {/* Scripted application fields */}
       <div className="flex-1 min-w-0 flex items-center gap-2 overflow-hidden">
         <Activity size={14} className="text-(--color-accent) shrink-0" />
-        <span className="text-[10px] uppercase tracking-[0.2em] text-(--color-bg)/40 shrink-0 hidden sm:inline">ledger</span>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-(--color-bg)/40 shrink-0 hidden sm:inline">demo fields</span>
         <div className="flex gap-2 overflow-hidden flex-wrap">
           {fields.map((f, i) => (
             <motion.span key={f} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.15 }}
@@ -363,7 +360,7 @@ function CommandBar({ loading, startSession, cta }: { loading: boolean; startSes
         </div>
       </div>
 
-      {/* initiate */}
+      {/* Start the scripted public flow */}
       <button
         onClick={startSession} disabled={loading}
         className="group relative shrink-0 inline-flex items-center justify-center gap-2.5 bg-(--color-accent) text-(--color-fg)
@@ -378,7 +375,7 @@ function CommandBar({ loading, startSession, cta }: { loading: boolean; startSes
       </button>
 
       <span className="shrink-0 hidden xl:flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-(--color-bg)/40">
-        <Lock size={11} className="text-(--color-success)" /> rbi · dpdp
+        <Lock size={11} className="text-(--color-accent)" /> prototype only
       </span>
     </div>
   );

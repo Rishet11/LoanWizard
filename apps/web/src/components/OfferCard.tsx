@@ -28,7 +28,7 @@ export function OfferCard({ offer, onAccept, onDecline }: {
     );
   }
 
-  // fraud_score may come from v4 ML — default 0.1 if not present
+  // fraud_score may come from v4 ML. Default to 0.1 if it is absent.
   const fraudScore = (offer as { fraud_score?: number }).fraud_score ?? 0.1;
 
   return (

@@ -2,13 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/db';
 
 export async function POST(_req: NextRequest, { params }: { params: { sessionId: string } }) {
-  const now = new Date();
-  await prisma.session.update({
+  const session = await prisma.session.findUnique({
     where: { id: params.sessionId },
-    data: { deletedAt: now },
+    select: { id: true },
   });
-  // Soft-delete linked records
-  await prisma.transcript.deleteMany({ where: { sessionId: params.sessionId } });
-  await prisma.cvSignal.deleteMany({ where: { sessionId: params.sessionId } });
-  return NextResponse.json({ ok: true, deletedAt: now.toISOString() });
+  if (!session) return NextResponse.json({ error: 'session not found' }, { status: 404 });
+
+  await prisma.$transaction([
+    prisma.decisionSnapshot.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.decision.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.consentRecord.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.videoBlob.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.transcript.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.cvSignal.deleteMany({ where: { sessionId: params.sessionId } }),
+    prisma.session.delete({ where: { id: params.sessionId } }),
+  ]);
+
+  return NextResponse.json({ ok: true, deleted: true });
 }

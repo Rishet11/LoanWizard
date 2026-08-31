@@ -3,7 +3,7 @@
 ## Live links
 
 - Live app: https://rishet11-loanwizard-web.hf.space/
-- Live ML API: https://rishet11-loanwizard-ml.hf.space/ (`/health`, `/docs`)
+- ML API: run locally at `http://localhost:8000` (`/health`, `/docs`)
 - Deck, demo video and PDFs: https://drive.google.com/drive/folders/1-aanpEn7EELmkbgKpguxsXyxLnKeT2ai?usp=sharing
 
 ## What It Is
@@ -16,8 +16,8 @@ FastAPI/Keras risk service, and a Postgres audit trail.
 ## What Judges Can Verify
 
 - Public HF web demo with scripted perception for a reliable end-to-end flow.
-- Live HF ML service with real `/health`, `/docs`, `/offer`, `/fairness/report`,
-  and `/drift/*` endpoints.
+- Local ML service with `/health`, `/docs`, `/offer`, `/fairness/report`, and
+  `/drift/*` endpoints.
 - Local real-camera mode using browser camera, speech, TF.js liveness, OCR hooks,
   and the real Keras scoring service.
 - Admin console with session timeline, evidence, fairness, drift, and decision
@@ -30,14 +30,14 @@ FastAPI/Keras risk service, and a Postgres audit trail.
   fingerprinting pipeline.
 - Prisma and SQLAlchemy audit tables with frozen decision snapshots.
 - Reason codes, model versions, and plain-language offer explanations.
-- English/Hindi-ready interview flow and compliance-oriented KFS output.
+- English/Hindi-ready interview flow and a clearly labelled prototype offer summary.
 
 ## Demo Honesty
 
 The hosted public link uses scripted perception and a mock offer for reliability.
-The real ML service is live separately and the real camera path is used locally
-for the recorded demo. This separates judging reliability from model
-verifiability.
+The Keras service and camera path run locally. The hosted link is useful for
+reviewing the product flow, while the local setup is required to inspect the
+model path.
 
 ## Stack
 

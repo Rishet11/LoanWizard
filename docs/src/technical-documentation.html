@@ -77,13 +77,13 @@
   </div>
   <div class="mid">
     <h1>LoanWizard</h1>
-    <div class="tagline">Apply for a loan by talking to your camera. The model watches, listens,
-      verifies, and prices the offer in minutes, not days: no branch, no paperwork, no waiting room.</div>
+    <div class="tagline">A prototype video interview, local perception path, and explainable
+      scoring service for exploring digital loan origination.</div>
     <div class="rule"></div>
     <div class="doctype">Technical Documentation</div>
-    <p class="small" style="margin-top:6px;max-width:150mm">An AI video loan-origination platform for
+    <p class="small" style="margin-top:6px;max-width:150mm">A video loan-origination prototype for
       Indian digital lending: browser perception, a Keras risk and fraud service, a policy engine,
-      and an auditable, replayable decision trail built to the RBI Video-KYC and DPDP 2023 playbook.</p>
+      and an auditable, replayable decision trail.</p>
   </div>
   <div style="margin-bottom:30px">
     <div class="rule" style="background:#0a2540;width:40px"></div>
@@ -91,7 +91,7 @@
       <b>Author:</b> Rishet Mehra<br>
       <b>Repository:</b> github.com/Rishet11/LoanWizard<br>
       <b>Live app:</b> rishet11-loanwizard-web.hf.space<br>
-      <b>Live ML API:</b> rishet11-loanwizard-ml.hf.space (/health, /docs)<br>
+      <b>ML API:</b> local setup at localhost:8000 (/health, /docs)<br>
       <b>Deck, demo video and PDFs:</b> drive.google.com/drive/folders/1-aanpEn7EELmkbgKpguxsXyxLnKeT2ai<br>
       <b>Components:</b> apps/web · apps/ml-service · packages/perception · packages/contracts<br>
       <b>Stack:</b> Next.js 14 · FastAPI · TensorFlow / Keras · TensorFlow.js · PostgreSQL
@@ -107,16 +107,16 @@
 <section>
 <h2><span class="n">01</span>The problem, and what we built</h2>
 <p class="lead">Personal loan origination in India still runs on branch visits, photocopied documents,
-hand-keyed forms, and multi-day waits. Video-KYC made remote onboarding legal, but most products
-bolt a video call onto the same slow paper process. The decision stays a black box and the audit
+hand-keyed forms, and multi-day waits. Remote onboarding can reduce that friction, but a production
+implementation still needs approved identity providers, operating controls, and legal review. The decision stays a black box and the audit
 trail is thin.</p>
 
 <p>LoanWizard makes the interview <em>itself</em> the application. A customer opens a web link, grants
 camera and microphone, and answers a short spoken interview. In the browser, a perception layer
 transcribes speech, fills the application form, runs passive liveness checks, and reads ID documents.
-A Python service then scores risk and fraud, applies a policy engine, and returns an instant,
-explainable offer. Every decision is written with a frozen feature snapshot so it can be replayed
-and audited later.</p>
+A Python service then scores risk and fraud, applies a policy engine, and returns a prototype offer
+with reason codes. When Postgres is available, the service writes the decision and a frozen feature
+snapshot for later replay.</p>
 
 <h3>Who it serves</h3>
 <p>Two users, not one. The <b>borrower</b> applies by talking to their camera. The <b>lender or
@@ -126,8 +126,8 @@ that prices the loan also produces the evidence a risk team would ask for.</p>
 <h3>What is genuinely new here</h3>
 <ul>
   <li>The interview drives the form by voice; you speak, and name, employment, income, amount and purpose fill in as you talk.</li>
-  <li>The decision pipeline is real and explainable end to end, not a scripted screen with a number on it.</li>
-  <li>The whole session is wrapped in an auditable, replayable record, down to the exact model version that produced the offer.</li>
+  <li>The local decision path uses committed Keras models when they load, with explicit heuristic fallbacks.</li>
+  <li>With Postgres configured, a session can store a replayable record and the model version used for the offer.</li>
   <li>The landing page is an Operator Console that shows the machine working, rather than a scrolling marketing page that describes it.</li>
 </ul>
 </section>
@@ -166,8 +166,9 @@ tooling native to its language.</p>
 <!-- ============ 3. DECISION PIPELINE ============ -->
 <section class="pagebreak">
 <h2><span class="n">03</span>The decision pipeline</h2>
-<p>Each <code>POST /offer</code> runs the full chain below and persists the result. None of these steps
-is faked at runtime; the models are pre-trained and committed under <code>apps/ml-service/app/models/</code>.</p>
+<p>Each <code>POST /offer</code> runs the chain below. The service attempts to persist the result when
+Postgres is available, but still returns a prototype offer if persistence fails. Risk and fraud use
+the committed Keras models when available and documented heuristic fallbacks otherwise.</p>
 
 <div class="pipeline">
   <div class="step"><b>Bureau merge.</b> Combines a mock CIBIL and Experian pull into a single credit profile. Mocked behind an adapter (no commercial credentials); deterministic per applicant.</div>
@@ -219,7 +220,8 @@ model and flags the mismatch honestly rather than pretending. Training scripts a
 version, so this stays true as the models evolve.</p>
 
 <h3>Fairness and drift</h3>
-<p>The admin console exposes a fairness report that evaluates outcomes across a cohort file, and a drift
+<p>The admin console exposes a fairness report that evaluates outcomes across a synthetic cohort
+generated in memory for each request, and a drift
 tracker that compares live feature distributions against the training baseline. These are the hooks a
 risk team uses to watch for disparate impact and for the data moving away from what the model was
 trained on.</p>
@@ -262,22 +264,24 @@ default on Firefox. Use Chrome for the live-camera demo; the Whisper fallback co
 <!-- ============ 6. EXPLAINABILITY / COMPLIANCE ============ -->
 <section>
 <h2><span class="n">06</span>Explainability, auditability and compliance</h2>
-<p>Compliance is treated as a feature, not a disclaimer. The flow is built to the RBI Video-KYC and DPDP
-2023 playbook, and the pieces a regulator or risk team would look for are wired in.</p>
+<p>The prototype includes consent, deletion, explanation, and audit controls inspired by Indian
+digital-lending requirements. It is not a certified Video-KYC system and still needs legal,
+security, lender, and regulatory review.</p>
 
 <table>
   <tr><th style="width:30%">Requirement</th><th>How it is handled</th></tr>
-  <tr><td><b>RBI Video-KYC</b></td><td>Live video interview, liveness checks, and a recording-retention notice. The building blocks are present; a production rollout still needs the lender's own regulatory sign-off.</td></tr>
-  <tr><td><b>DPDP Act 2023</b></td><td>Explicit consent capture, disclosed data use, and a right-to-forget endpoint (<code>/api/consent/[sessionId]/forget</code>) that deletes a session record.</td></tr>
+  <tr><td><b>Video-KYC building blocks</b></td><td>Video interview, liveness signals, and a recording-retention notice. These controls do not constitute certification.</td></tr>
+  <tr><td><b>Privacy controls</b></td><td>Consent capture, disclosed data use, and a deletion endpoint (<code>/api/consent/[sessionId]/forget</code>) that removes a session and linked records from the configured database.</td></tr>
   <tr><td><b>Explainability</b></td><td>Weighted reason codes plus a plain-language narrative on every offer.</td></tr>
   <tr><td><b>Auditability</b></td><td>Frozen decision snapshots, model versions recorded per decision, one-click replay on the exact archived version.</td></tr>
   <tr><td><b>Fair lending</b></td><td>Cohort fairness report and feature-drift tracking in the admin console.</td></tr>
-  <tr><td><b>Borrower protection</b></td><td>A 3-day cool-off surfaced on the accepted screen, per RBI digital-lending guidance, plus a downloadable Key Fact Statement.</td></tr>
+  <tr><td><b>Borrower-flow example</b></td><td>An illustrative three-day cooling-off value and a downloadable prototype offer summary. Neither is a lender term or legal entitlement.</td></tr>
 </table>
 
 <h3>Fraud and tamper resistance</h3>
-<p>Liveness and the fraud MLP defend against someone holding up a photo or a recording. Form tampering
-and replay are addressed structurally: the form is filled from perception events tied to a server
+<p>Liveness and fraud scoring produce prototype signals that may flag a photo or recording. They are
+not production identity verification or proof against spoofing. Form tampering and replay are addressed
+structurally: the form is filled from perception events tied to a server
 session, and the offer is computed server-side from persisted data, not from anything the client
 submits, and written with model versions and a frozen snapshot.</p>
 </section>
@@ -288,7 +292,7 @@ submits, and written with model versions and a frozen snapshot.</p>
 <p class="lead">We would rather be precise than oversell. The line below is exactly where the prototype's
 honesty sits.</p>
 
-<div class="note real"><b>Real and running.</b> The full ML decision pipeline (Keras risk MLP with
+<div class="note real"><b>Implemented locally.</b> The full ML decision pipeline (Keras risk MLP with
 model-derived permutation importance, Keras fraud MLP, rules persona classifier, policy engine, bureau
 merge, reason narrator); the audit writes and frozen decision snapshots; decision replay on the exact
 archived model version; the session state machine; the web UI and the admin console (sessions, fairness,
@@ -299,7 +303,7 @@ device fingerprint) is real and runs locally with <code>NEXT_PUBLIC_USE_MOCK_PER
 adapter, no live commercial credentials; intentional prototype scope). The LLM narration (deterministic
 template by default; Gemini/Gemma optional). The Whisper STT model (opt-in deploy toggle; the
 browser-to-server fallback is wired regardless). The public judge link runs scripted perception and a
-reliable mock offer so the end-to-end demo never depends on a webcam or a cold ML Space.</div>
+   reliable mock offer so the demo does not depend on a webcam or public ML endpoint.</div>
 
 <p>The bureau pull is the one substantial integration left mocked, and that is a deliberate scoping
 decision: live CIBIL or Experian access needs commercial credentials, not more code. The adapter

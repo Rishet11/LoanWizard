@@ -90,8 +90,8 @@
 <div class="slide cover">
   <div class="stitle">LoanWizard</div>
   <div class="rule"></div>
-  <div class="tagline">Apply for a loan by talking to your camera. The model watches, listens,
-    verifies, and prices the offer in minutes, not days.</div>
+  <div class="tagline">A prototype video interview, local perception path, and explainable
+    scoring service for exploring digital loan origination.</div>
   <div class="meta" style="margin-top:34px">
     <b>AI video loan origination for Indian digital lending</b><br>
     Rishet Mehra &nbsp;·&nbsp; github.com/Rishet11/LoanWizard
@@ -106,7 +106,7 @@
     <div class="cols c3">
       <div class="card"><div class="ic">SLOW</div><h3>Days, not minutes</h3><p>Branch visits, photocopied documents, hand-keyed forms, multi-day waits before a decision.</p></div>
       <div class="card"><div class="ic">OPAQUE</div><h3>A black box</h3><p>The applicant is told yes or no with no reason they can see, and no record the lender can defend.</p></div>
-      <div class="card"><div class="ic">BOLTED ON</div><h3>Video as theatre</h3><p>Video-KYC made remote onboarding legal, but most products bolt a call onto the same old paper process.</p></div>
+      <div class="card"><div class="ic">BOLTED ON</div><h3>Video as theatre</h3><p>Many products bolt a video call onto the same old paper process without improving the decision flow.</p></div>
     </div>
     <div class="sub" style="margin-top:22px">The decision stays a black box, and the audit trail is thin. That is the gap.</div>
   </div>
@@ -122,9 +122,9 @@
       <div class="card"><div class="ic">SPEAK</div><h3>The form fills itself</h3><p>Multilingual speech-to-text extracts name, employment, income, amount and purpose as you talk.</p></div>
       <div class="card"><div class="ic">VERIFY</div><h3>The camera checks you live</h3><p>Passive liveness (blink, head-pose, texture) plus on-device Aadhaar and PAN OCR. No uploads.</p></div>
       <div class="card"><div class="ic">PRICE</div><h3>Real-time decision</h3><p>A risk MLP, a fraud MLP, a persona model and a policy engine produce a rate, an EMI and reason codes.</p></div>
-      <div class="card"><div class="ic">PROVE</div><h3>Explainable &amp; replayable</h3><p>Every offer ships reason codes and a narrative; the input snapshot is frozen so it can be re-run.</p></div>
+      <div class="card"><div class="ic">PROVE</div><h3>Explainable &amp; replayable</h3><p>Offers include reason codes; with Postgres available, inputs and model versions are stored for replay.</p></div>
     </div>
-    <div class="sub" style="margin-top:22px">One continuous experience, and compliance is first class, not an afterthought.</div>
+    <div class="sub" style="margin-top:22px">One continuous prototype experience, with legal, lender, security, and regulatory review still required.</div>
   </div>
   <div class="foot"><span class="brand">Loan<span>Wizard</span></span><span>03</span></div>
 </div>
@@ -162,8 +162,8 @@
 
 <!-- 6. PIPELINE -->
 <div class="slide">
-  <div class="kicker">The decision pipeline · real, not mocked</div>
-  <div class="stitle">Every offer runs the full chain.</div>
+  <div class="kicker">Local decision pipeline</div>
+  <div class="stitle">The service runs the full scoring chain.</div>
   <div class="body">
     <div class="cols c2" style="gap:10px 28px">
       <div class="biglist" style="margin:0">
@@ -185,7 +185,7 @@
 
 <!-- 7. ML / EXPLAINABILITY -->
 <div class="slide">
-  <div class="kicker">The moat · explainable AI</div>
+  <div class="kicker">How explanations are produced</div>
   <div class="stitle">Explanations derived from the model, not dressed up to look like it.</div>
   <div class="body">
     <div class="split">
@@ -213,15 +213,15 @@
 
 <!-- 8. COMPLIANCE -->
 <div class="slide">
-  <div class="kicker">Compliance, built in</div>
-  <div class="stitle">The same flow that prices the loan produces the evidence.</div>
+  <div class="kicker">Prototype compliance controls</div>
+  <div class="stitle">Useful building blocks, with review still required.</div>
   <div class="body">
     <div class="cols c2" style="gap:14px 18px">
-      <div class="card"><h3>RBI Video-KYC</h3><p>Live video interview, liveness checks, recording-retention notice.</p></div>
-      <div class="card"><h3>DPDP Act 2023</h3><p>Explicit consent, disclosed data use, a working right-to-forget endpoint.</p></div>
+      <div class="card"><h3>Video interview building blocks</h3><p>Video interview, liveness signals, and a prototype data notice. This is not identity verification.</p></div>
+      <div class="card"><h3>Privacy controls</h3><p>Consent, disclosed data use, and a session-deletion endpoint.</p></div>
       <div class="card"><h3>Auditability</h3><p>Frozen snapshots, per-decision model versions, one-click replay.</p></div>
-      <div class="card"><h3>Fair lending</h3><p>Cohort fairness report and feature-drift tracking in the admin console.</p></div>
-      <div class="card"><h3>Borrower protection</h3><p>3-day cool-off on the accepted screen, downloadable Key Fact Statement.</p></div>
+      <div class="card"><h3>Monitoring hooks</h3><p>Synthetic-cohort fairness report and feature-drift tracking in the admin console.</p></div>
+      <div class="card"><h3>Borrower-flow example</h3><p>Illustrative cooling-off value and a downloadable prototype offer summary.</p></div>
       <div class="card"><h3>Tamper resistance</h3><p>Offer computed server-side from persisted data, the client can't forge inputs.</p></div>
     </div>
   </div>
@@ -235,7 +235,7 @@
   <div class="body">
     <div class="split">
       <div class="panel real">
-        <h3>Real &amp; running</h3>
+        <h3>Implemented locally</h3>
         <ul>
           <li>Full ML pipeline: risk MLP, fraud MLP, persona, policy, narrator</li>
           <li>Permutation-importance reason codes</li>
@@ -254,7 +254,7 @@
         </ul>
       </div>
     </div>
-    <div class="sub" style="margin-top:16px">We would rather be precise than oversell. The real camera and ML path runs locally and the ML Space serves the live <code>/offer</code>, <code>/docs</code> and <code>/fairness</code> endpoints.</div>
+    <div class="sub" style="margin-top:16px">The camera and Keras paths run locally. The public web demo uses scripted perception and a mock offer. There is currently no public ML endpoint.</div>
   </div>
   <div class="foot"><span class="brand">Loan<span>Wizard</span></span><span>09</span></div>
 </div>
@@ -287,7 +287,7 @@
   <div class="stitle">The contract boundary carries from MVP to platform.</div>
   <div class="body">
     <div class="road">
-      <div class="step now"><div class="ph">Today: working prototype</div><h4>MVP</h4><p>Real decision pipeline, perception, audit, replay, admin.</p></div>
+      <div class="step now"><div class="ph">Today: working prototype</div><h4>MVP</h4><p>Local scoring and perception paths, plus optional persistence, replay, and admin tools.</p></div>
       <div class="step"><div class="ph">Next: real bureau + cloud storage</div><h4>Real bureau + auth</h4><p>Live CIBIL/Experian behind the adapter; object store; OIDC.</p></div>
       <div class="step"><div class="ph">Then: streaming + model serving</div><h4>Event spine + serving</h4><p>Kafka, TF Serving, feature store, vector DB.</p></div>
       <div class="step"><div class="ph">Then: fraud ML + LLM narration</div><h4>LLM + fraud ML</h4><p>Gemma narration, graph fraud, active learning.</p></div>
@@ -301,8 +301,8 @@
 <!-- 12. CLOSE -->
 <div class="slide cover" style="justify-content:center">
   <div class="kicker">In one line</div>
-  <div class="quote" style="margin-top:18px;color:#fff">A customer talks to their camera and walks away with an
-    <span class="hl">explainable, auditable, replayable</span> loan offer, in minutes, not days.</div>
+  <div class="quote" style="margin-top:18px;color:#fff">A prototype for testing how a video interview,
+    <span class="hl">reason codes, and replayable decisions</span> could fit into one loan application flow.</div>
   <div class="rule"></div>
   <div class="meta">
     <b>Repository:</b> github.com/Rishet11/LoanWizard<br>

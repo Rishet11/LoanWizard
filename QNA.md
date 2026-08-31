@@ -13,7 +13,7 @@ Personal loan origination in India is still slow and manual: branch visits, phot
 Two users. The borrower, who applies by talking to their camera. And the lender or compliance team, who needs every decision to be auditable, explainable and fair.
 
 **Why video instead of a normal web form?**
-Video gives you identity verification (liveness plus document match), fraud signals, and a natural way to fill the form by voice, all in one continuous flow. It also satisfies RBI Video-KYC, which a plain form cannot.
+Video can provide liveness, document, and fraud signals while also filling the form by voice. Those prototype signals are not identity verification on their own, and the project is not a certified RBI Video-KYC system.
 
 **What is genuinely novel here?**
 The decision pipeline is real and explainable end to end, the interview drives the form by voice, and the whole thing is wrapped in an auditable, replayable record. The landing page is an Operator Console that shows the machine working rather than describing it.
@@ -35,7 +35,7 @@ The policy engine applies hard eligibility rules first. The risk MLP produces a 
 We do not ship a black box. Every offer carries weighted reason codes and a plain-language narrative. The exact input snapshot is frozen, so the decision can be replayed on the same features. The admin console exposes fairness across cohorts and feature drift over time.
 
 **What about model bias and fair lending?**
-There is a fairness report in the admin dashboard that evaluates outcomes across a cohort file, and a drift tracker that compares live feature distributions against the training baseline. These are the hooks a risk team would use to monitor for disparate impact.
+There is a fairness report in the admin dashboard that evaluates a synthetic cohort generated in memory for each request, and a drift tracker that compares feature distributions against the training baseline. They are engineering hooks, not a completed fair-lending assessment.
 
 ---
 
@@ -48,20 +48,20 @@ Passive liveness combines blink detection, head-pose movement and a texture scor
 The form is filled from perception events tied to a server session, and the offer is computed server-side from persisted data, not from anything the client submits directly. Decisions are written with model versions and a frozen snapshot.
 
 **How is user data protected?**
-Connections are local in the demo. In production, recordings are encrypted and retained per RBI rules, consent is captured explicitly under DPDP 2023, and there is a right-to-forget endpoint that deletes a session record.
+The public demo uses scripted data. Local sessions can use a database, and the repository includes consent capture and a route that deletes a session record. Production deployment would still need encryption, access control, retention policy, incident response, and a privacy review.
 
 ---
 
 ## Compliance
 
 **Is this actually RBI Video-KYC compliant?**
-It is built to that playbook: a live video interview, liveness checks, a recording retention notice, and an auditable decision trail. A production rollout would still need the lender's own regulatory sign-off, but the building blocks are here.
+No. It is a prototype with a video interview, liveness signals, a retention notice, and an auditable decision trail. A lender would still need legal review, security testing, approved identity providers, operating controls, and regulatory sign-off.
 
 **What about DPDP 2023?**
-There is a consent banner, disclosed data usage, and a right-to-forget endpoint. Consent events are captured as part of the session.
+There is a consent banner, a data-use disclosure, and a right-to-forget endpoint. These are useful product controls, not proof of legal compliance.
 
 **What is the cool-off period?**
-A 3-day cool-off is surfaced on the accepted screen, per RBI digital lending guidelines, during which the applicant can cancel without penalty. A Key Fact Statement is downloadable.
+The accepted screen shows an illustrative three-day cooling-off value and downloads a prototype offer summary. Neither is a lender term, Key Fact Statement, or legal entitlement.
 
 ---
 

@@ -9,7 +9,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
   const [step, setStep] = useState<Step>('checking');
   const [error, setError] = useState('');
 
-  // On mount, check if camera+mic is already granted — if so, skip the dialog
+  // On mount, skip the dialog if camera and microphone access is already granted.
   useEffect(() => {
     async function preflight() {
       try {
@@ -28,7 +28,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
           return;
         }
       } catch {
-        // permissions API not supported — fall through to manual step
+        // Fall through to the manual step if the permissions API is unavailable.
       }
       setStep('camera');
     }
@@ -83,7 +83,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
           </div>
           <h2 className="font-display text-2xl font-semibold mb-2">Camera access is blocked</h2>
           <p className="text-(--color-muted) mb-6 leading-relaxed">
-            Your browser blocked camera or microphone access for this site. Re-enable it to continue your verification.
+            Your browser blocked camera or microphone access for this site. Re-enable it to continue the local demo.
           </p>
           <ol className="text-left text-sm space-y-2.5 mb-7 border-t border-(--color-fg)/10 pt-5">
             {[
@@ -108,7 +108,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
       icons: [Camera, Mic],
       tag: 'step 01 of 02',
       title: 'Allow camera & microphone',
-      reason: 'RBI video-KYC requires live video to verify your identity, and your spoken answers fill the form automatically.',
+      reason: 'Local mode uses camera signals and spoken answers to demonstrate the interview flow. These signals do not verify identity.',
       action: requestCameraAndMic,
       label: 'Allow camera & mic',
     },
@@ -116,7 +116,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
       icons: [MapPin],
       tag: 'step 02 of 02',
       title: 'Allow location access',
-      reason: 'Location is used for fraud prevention and regulatory compliance checks. This step is optional.',
+      reason: 'Optional location is used only as a prototype fraud signal.',
       action: requestGeo,
       label: 'Allow location',
     },
@@ -143,7 +143,7 @@ export function PermissionGate({ onGranted }: { onGranted: () => void }) {
           <ArrowUpRight size={16} />
         </BrandButton>
         <p className="flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-(--color-muted) mt-5">
-          <ShieldCheck size={12} className="text-(--color-success)" /> encrypted · RBI compliant
+          <ShieldCheck size={12} className="text-(--color-success)" /> local prototype mode
         </p>
       </Frame>
     </div>

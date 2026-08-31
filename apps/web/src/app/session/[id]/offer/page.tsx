@@ -45,7 +45,10 @@ export default function OfferPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-(--color-bg)">
-      <h1 className="text-2xl font-bold text-(--color-fg) mb-8 text-center">Your personalised offer is ready</h1>
+      <h1 className="text-2xl font-bold text-(--color-fg) mb-2 text-center">Your prototype offer is ready</h1>
+      <p className="text-sm text-(--color-muted) mb-8 text-center max-w-md">
+        Illustrative terms only. LoanWizard is not a lender and no application has been submitted.
+      </p>
 
       <OfferCard
         offer={offer}
@@ -58,7 +61,7 @@ export default function OfferPage({ params }: { params: { id: string } }) {
           onClick={() => setShowKfs(true)}
           className="text-sm underline text-(--color-muted) hover:text-(--color-fg) transition-colors"
         >
-          View Key Fact Statement (RBI required)
+          View prototype offer summary
         </button>
         {offer.model_versions && (
           <span className="text-xs text-(--color-muted)/60 font-mono">
@@ -73,18 +76,21 @@ export default function OfferPage({ params }: { params: { id: string } }) {
           onClick={() => setShowKfs(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Key Fact Statement"
+          aria-label="Prototype offer summary"
         >
           <div className="bg-(--color-surface) rounded-[var(--radius-xl)] max-w-md w-full p-8 mx-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-(--color-fg) mb-4">Key Fact Statement</h2>
+            <h2 className="text-lg font-bold text-(--color-fg) mb-2">Prototype offer summary</h2>
+            <p className="text-xs text-(--color-muted) mb-4">
+              Demo terms only. This is not a lender-issued Key Fact Statement.
+            </p>
             <table className="w-full text-sm">
               <tbody>
                 <KfsRow label="Loan Amount" value={`₹${offer.amount?.toLocaleString('en-IN')}`} />
                 <KfsRow label="Interest Rate" value={`${offer.interest_rate}% p.a. (fixed)`} />
                 <KfsRow label="Tenure" value={`${offer.tenure_months} months`} />
                 <KfsRow label="Monthly EMI" value={`₹${offer.emi?.toLocaleString('en-IN')}`} />
-                <KfsRow label="Processing Fee" value="1% of loan amount" />
-                <KfsRow label="Prepayment Charges" value="Nil after 12 months" />
+                <KfsRow label="Processing Fee Assumption" value="1% of loan amount" />
+                <KfsRow label="Prepayment Assumption" value="Nil after 12 months" />
               </tbody>
             </table>
             <button onClick={() => setShowKfs(false)} className="mt-6 w-full bg-(--color-brand) text-(--color-brand-fg) py-2 rounded-[var(--radius-md)] font-medium hover:opacity-90 transition-opacity">

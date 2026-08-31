@@ -42,7 +42,7 @@ export function DataTable<T extends Record<string, unknown>>({
             >
               {columns.map((col) => (
                 <td key={String(col.key)} className={cn('px-4 py-3 text-(--color-fg)', col.className)}>
-                  {col.render ? col.render(row) : String(row[col.key as keyof T] ?? '—')}
+                  {col.render ? col.render(row) : String(row[col.key as keyof T] ?? 'Not available')}
                 </td>
               ))}
             </tr>

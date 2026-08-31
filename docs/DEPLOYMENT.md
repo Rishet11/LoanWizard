@@ -1,80 +1,34 @@
-# Hugging Face Deployment Runbook
+# Deployment runbook
 
-This repo is prepared for a two-Space Hugging Face deployment with Neon
-Postgres as the durable database.
+The [public web demo](https://rishet11-loanwizard-web.hf.space/) runs the scripted
+perception path and returns a mock offer. It does not call the Keras service.
 
-## Live deployment
+The ML Space previously linked from this repository is unavailable as of 31 August 2026.
+There is no current public ML endpoint. Use the local instructions below or deploy a new ML
+Space before switching the web application to `NEXT_PUBLIC_ML_MODE=real`.
 
-This project has a live, already-deployed ML Space running the real ML
-service. This is separate from the generic runbook below, which describes how
-to deploy a new copy of the project from scratch.
+## Local verification
 
-The ML Space is deployed at
-[`https://huggingface.co/spaces/Rishet11/loanwizard-ml`](https://huggingface.co/spaces/Rishet11/loanwizard-ml).
-Its health check is available at
-`https://rishet11-loanwizard-ml.hf.space/health`.
-
-A reviewer can check the following endpoints on this live Space:
-
-- `/health`: basic liveness check for the Space.
-- `/docs`: interactive FastAPI documentation for the service's API surface.
-- `/offer`: the real Keras decision pipeline that produces loan offers.
-- `/fairness/report`: fairness metrics for the underlying model.
-- `/drift/*`: drift monitoring endpoints for tracked input features.
-
----
-
-## Deploy-your-own-copy runbook
-
-The rest of this document is a generic runbook for deploying a new copy of
-this project with its own Neon database and Hugging Face Spaces.
-
-## 1. Neon
-
-Create one Postgres project and copy the pooled connection string with SSL:
+Start PostgreSQL and the ML service:
 
 ```bash
-export DATABASE_URL='postgresql://...sslmode=require'
-PATH=/opt/homebrew/bin:$PATH pnpm --filter @loan-wizard/web db:push
-PATH=/opt/homebrew/bin:$PATH pnpm --filter @loan-wizard/web seed
+docker compose up -d
 ```
 
-## 2. ML Space
-
-Create a Docker Space and upload `apps/ml-service/`.
-
-Space config is declared in `apps/ml-service/README.md`:
-
-```yaml
-sdk: docker
-app_port: 8000
-```
-
-Set Space secrets/variables:
+Check the service:
 
 ```bash
-DATABASE_URL=postgresql://...sslmode=require
-USE_MOCK_BUREAU=true
-PERSONA_STRATEGY=rules_first
-ENABLE_GEMINI_FALLBACK=false
+curl http://localhost:8000/health
+open http://localhost:8000/docs
 ```
 
-Smoke test:
+Sample offer request:
 
 ```bash
-curl https://<ml-space-host>/health
-curl https://<ml-space-host>/docs
-curl https://<ml-space-host>/fairness/report
-curl https://<ml-space-host>/drift/monthly_income/baseline
-```
-
-Sample real offer request:
-
-```bash
-curl -X POST https://<ml-space-host>/offer \
+curl -X POST http://localhost:8000/offer \
   -H 'content-type: application/json' \
   -d '{
-    "session_id":"hf-smoke",
+    "session_id":"local-smoke",
     "tenant_id":"alpha",
     "form_data":{
       "name":"Rahul Sharma",
@@ -93,7 +47,7 @@ curl -X POST https://<ml-space-host>/offer \
     },
     "transcript_snippets":["I work as a salaried software engineer"],
     "device_fingerprint":{
-      "ua":"hf smoke",
+      "ua":"local smoke",
       "canvas_hash":"demo",
       "timezone":"Asia/Kolkata",
       "session_age_sec":120,
@@ -104,41 +58,77 @@ curl -X POST https://<ml-space-host>/offer \
   }'
 ```
 
-## 3. Web Space
+## Deploy a new hosted stack
 
-Create a separate Docker Space and upload the repository root. The root
-`Dockerfile` builds and serves `apps/web` on port 3000.
+The intended hosted setup uses two Hugging Face Docker Spaces and a managed Postgres
+database.
 
-Space config is declared in the root `README.md`:
+### 1. PostgreSQL
 
-```yaml
-sdk: docker
-app_port: 3000
+Create a Postgres database and copy its pooled SSL connection string:
+
+```bash
+export DATABASE_URL='postgresql://...sslmode=require'
+pnpm --filter @loan-wizard/web db:push
+pnpm --filter @loan-wizard/web seed
 ```
 
-Set Space secrets/variables:
+Do not commit the connection string. Add it through the hosting provider's secret manager.
+
+### 2. ML Space
+
+Create a Docker Space and deploy `apps/ml-service/`. Its Space config uses port 8000.
+
+Set these secrets or variables:
 
 ```bash
 DATABASE_URL=postgresql://...sslmode=require
-ML_SERVICE_URL=https://<ml-space-host>
+USE_MOCK_BUREAU=true
+PERSONA_STRATEGY=rules_first
+ENABLE_GEMINI_FALLBACK=false
+```
+
+After deployment, verify the actual host before publishing it:
+
+```bash
+curl https://<ml-space-host>/health
+curl https://<ml-space-host>/docs
+curl https://<ml-space-host>/fairness/report
+curl https://<ml-space-host>/drift/monthly_income/baseline
+```
+
+### 3. Web Space
+
+Create a separate Docker Space from the repository root. The root `Dockerfile` serves the
+Next.js application on port 3000.
+
+For the reliable scripted demo:
+
+```bash
+DATABASE_URL=postgresql://...sslmode=require
+ML_SERVICE_URL=https://<verified-ml-space-host>
 NEXT_PUBLIC_ML_MODE=mock
 NEXT_PUBLIC_USE_MOCK_PERCEPTION=true
 ADMIN_PASSWORD=<strong-secret>
 ```
 
-Public smoke test:
+For a real hosted ML call, first smoke-test the ML Space, then change
+`NEXT_PUBLIC_ML_MODE=real` and test a complete session.
 
-1. Landing page opens.
+## Public smoke test
+
+1. Open the landing page.
 2. Start a session.
-3. Scripted video session fills the form without camera permission.
-4. Processing page returns the reliable mock offer.
+3. Confirm the scripted interview fills the form without camera permission.
+4. Confirm the processing page returns the labeled mock offer.
 5. Accept the offer and download the Key Fact Statement.
-6. Log in to `/admin`, then open sessions, fairness, drift, and replay.
+6. Sign in to `/admin` and inspect sessions, fairness, drift, and replay.
 
-## Notes
+## Operating notes
 
-- Keep `NEXT_PUBLIC_ML_MODE=mock` on the public judge link for reliability.
-- Use `NEXT_PUBLIC_USE_MOCK_PERCEPTION=false` locally when recording the real
-  camera path.
-- Hugging Face Spaces storage is ephemeral by default. Use Neon for audit and
-  decision data; do not rely on local files for persistence.
+- Hugging Face Space storage is ephemeral by default. Use managed Postgres for records that
+  must survive restarts.
+- Keep the ML service private or authenticated if it handles real applicant data.
+- Review CORS, rate limits, access control, retention, logging, encryption, and incident
+  response before any production deployment.
+- `ADMIN_PASSWORD` is a demo control, not a complete production authentication system.

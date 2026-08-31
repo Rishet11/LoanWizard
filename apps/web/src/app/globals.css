@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand tokens — overridden per tenant via data-theme */
+  /* Brand tokens, overridden per tenant via data-theme */
   --color-brand: var(--brand, #1f4636);
   --color-brand-fg: var(--brand-fg, #f3efe4);
   --color-bg: var(--bg, #f4f1e8);

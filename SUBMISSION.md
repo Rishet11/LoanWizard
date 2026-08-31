@@ -1,8 +1,8 @@
 # LoanWizard: Submission Readiness (Bharat Academix CodeQuest 2026, Round 2)
 
-> AI video loan origination: the customer applies by talking to their camera; the
-> system verifies liveness, fills the form by voice, scores risk and fraud with real
-> Keras models, and returns an instant, explainable, auditable offer in minutes, not days.
+> Historical prototype submission: a scripted public interview flow plus local camera
+> and Keras scoring paths. It is not a lender, identity-verification service, or
+> production credit-decision system.
 
 **Round 2 (Prototype Development) deadline: 22 Jun 2026, 11:59 PM IST.**
 Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
@@ -10,7 +10,7 @@ Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
 ## Live links
 
 - **Live app (frontend):** https://rishet11-loanwizard-web.hf.space/
-- **Live ML API (backend):** https://rishet11-loanwizard-ml.hf.space/ (`/health`, `/docs`)
+- **ML API (backend):** run locally at `http://localhost:8000` (`/health`, `/docs`)
 - **Presentation, demo video and PDFs:** https://drive.google.com/drive/folders/1-aanpEn7EELmkbgKpguxsXyxLnKeT2ai?usp=sharing
 
 ---
@@ -19,7 +19,7 @@ Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
 
 | Required deliverable | Status | Where |
 |---|---|---|
-| Functional Prototype / MVP | ✅ Ready | Full flow perception → ML → offer → admin; live at https://rishet11-loanwizard-web.hf.space/ and runs locally |
+| Functional Prototype / MVP | ✅ Ready | Scripted web flow is live; perception, ML, offer, and admin paths run locally |
 | Source Code | ✅ Ready | This monorepo (web, ml-service, perception, contracts); MIT `LICENSE` |
 | Technical Documentation | ✅ Ready | `docs/technical-documentation.pdf` (+ `README.md`, `QNA.md`, `docs/DEPLOYMENT.md`, this file) |
 | Presentation Deck (PDF) | ✅ Ready | `docs/presentation-deck.pdf` (12 slides, in the repo) + the Drive folder above |
@@ -29,8 +29,8 @@ Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
 The deck, technical documentation and both architecture diagrams are committed as PDFs under
 `docs/` (sources in `docs/src/`).
 
-**You still need to:** download/assemble the ZIP and submit on Unstop + Google Form. The two HF
-Spaces and the demo video are already live (links above).
+This file is a historical submission record. The public web Space remains available, while the
+ML Space referenced in the original submission is no longer available.
 
 ---
 
@@ -41,7 +41,7 @@ Spaces and the demo video are already live (links above).
 | Web (`apps/web`) | `tsc --noEmit` | ✅ clean |
 | Web | `next build` **without** `DATABASE_URL` | ✅ succeeds; all routes server-rendered on demand (build needs no DB) |
 | Perception (`packages/perception`) | `vitest run` | ✅ 33/33 passing |
-| ML (`apps/ml-service`) | `pytest` | ✅ 95/95 passing |
+| ML (`apps/ml-service`) | `pytest` | ✅ 105/105 passing |
 | ML | `POST /offer` against committed Keras models | ✅ 200, eligible offer, risk band, fraud score, 3 reason codes + narrative, model versions stamped |
 | ML | `GET /health` | ✅ `models_loaded: {risk: true, persona: true}` |
 
@@ -52,12 +52,9 @@ prebuilt wheels, no build-time compilation needed).
 
 ## 3. Deployment
 
-The ML service is already deployed and live at
-[`https://huggingface.co/spaces/Rishet11/loanwizard-ml`](https://huggingface.co/spaces/Rishet11/loanwizard-ml)
-(health check: `https://rishet11-loanwizard-ml.hf.space/health`). This container has no network
-route to HF or Neon, so the steps below are for deploying your own copy; see
-**`docs/DEPLOYMENT.md`** for the full runbook plus details on the live Space above. Summary of the
-recommended two-Space + Neon setup:
+The ML service runs locally. The previously advertised ML Space is unavailable, so the steps
+below describe how to deploy and verify a new copy. See **`docs/DEPLOYMENT.md`** for the current
+runbook. Summary of the recommended two-Space and Postgres setup:
 
 1. **Neon Postgres:** create a project, copy the pooled SSL connection string, then:
    ```bash
@@ -93,23 +90,23 @@ live credentials, intentional prototype scope), the LLM narration (deterministic
 by default, Gemini/Gemma optional), the Whisper STT model (opt-in deploy toggle, the
 browser-to-server fallback is wired regardless), and the public judge link runs scripted
 perception + a reliable mock offer so the end-to-end demo never depends on a webcam or a
-cold ML Space.
+unavailable ML Space.
 
 **Browser caveat:** Web Speech API confidence is weaker on Safari and disabled by default
 on Firefox, so use Chrome for the live camera demo (the Whisper fallback covers the rest).
 
 ---
 
-## 5. Suggested demo-video run order (3–5 min)
+## 5. Suggested demo-video run order (3-5 min)
 
 1. Landing / Operator Console: one-line pitch, live gauges.
 2. Start session → scripted interview fills the form by "voice" (no camera needed on the
    hosted link), liveness/fraud signals tick in the co-pilot panel.
 3. Processing → **Offer card**: rate, EMI, weighted reason codes, plain-language narrative.
-4. Accept → 3-day cool-off + downloadable Key Fact Statement.
+4. Complete the demo and download the prototype offer summary.
 5. `/admin` → session timeline + evidence, **fairness** and **drift** dashboards, and a
    one-click **decision replay** on the frozen snapshot.
-6. (Optional) Local real-camera mode + the live ML Space `/docs` to prove the models are real.
+6. (Optional) Local real-camera mode and local ML `/docs` to inspect the model routes.
 
 ---
 

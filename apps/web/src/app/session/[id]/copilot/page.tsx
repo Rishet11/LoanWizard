@@ -95,7 +95,7 @@ export default function CopilotPage({ params }: { params: { id: string } }) {
               <CardBody>
                 <SignalRow label="Liveness" value={`${Math.round(latestCv.livenessScore * 100)}%`} ok={latestCv.livenessScore > 0.7} />
                 <SignalRow label="Face" value={latestCv.facePresent ? 'Detected' : 'Missing'} ok={latestCv.facePresent} />
-                <SignalRow label="Est. Age" value={latestCv.ageEstimate ? `~${Math.round(latestCv.ageEstimate)}` : '—'} ok={!!latestCv.ageEstimate} />
+                <SignalRow label="Est. Age" value={latestCv.ageEstimate ? `~${Math.round(latestCv.ageEstimate)}` : 'Not available'} ok={!!latestCv.ageEstimate} />
               </CardBody>
             </Card>
           )}

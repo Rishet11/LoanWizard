@@ -4,8 +4,8 @@ import './globals.css';
 import { I18nProvider } from '../components/I18nProvider';
 
 export const metadata: Metadata = {
-  title: 'Loan Wizard — Instant Offer',
-  description: 'Get a personalised loan offer in under 2 minutes.',
+  title: 'LoanWizard | Video loan application prototype',
+  description: 'Explore a scripted product demo or run the camera and Keras paths locally.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

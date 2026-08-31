@@ -10,8 +10,8 @@ export function ConsentBanner() {
     <div className="bg-(--color-brand) text-(--color-brand-fg) text-sm px-4 py-3">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <strong>DPDP Notice:</strong> We collect video, audio, and location data to process your
-          loan application per RBI guidelines. Data is retained for 5 years.{' '}
+          <strong>Prototype data notice:</strong> The public demo uses scripted inputs. Local mode
+          may process video, audio, document images, device signals, and optional location.{' '}
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
@@ -27,11 +27,12 @@ export function ConsentBanner() {
       </div>
       {expanded && (
         <ul className="mt-2 list-disc pl-5 space-y-1 text-(--color-brand-fg)/90 max-w-3xl">
-          <li>Purpose: identity verification (RBI Video-KYC) and credit assessment for your loan application.</li>
-          <li>Data collected: video and audio of the interview, captured ID document images, device and location signals.</li>
-          <li>Legal basis: your explicit consent under the Digital Personal Data Protection Act, 2023.</li>
-          <li>Retention: kept for 5 years per RBI lending records requirements, then deleted.</li>
-          <li>Your rights: withdraw consent and request erasure at any time from the consent screen (right to be forgotten).</li>
+          <li>Purpose: demonstrate a video interview, perception signals, and a prototype credit decision.</li>
+          <li>Public demo: scripted perception and an illustrative offer. No identity verification is performed.</li>
+          <li>Local mode: may store interview and decision records in the database you configure.</li>
+          <li>Retention: controlled by that local deployment. This prototype does not enforce a statutory retention schedule.</li>
+          <li>Deletion: the consent screen can remove a session and its linked records from the configured database.</li>
+          <li>Use test data only. This project is not a lender or a certified KYC system.</li>
         </ul>
       )}
     </div>

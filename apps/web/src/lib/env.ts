@@ -1,7 +1,7 @@
 /**
  * Runtime environment guards.
  *
- * These are intentionally NOT evaluated at module load / build time — calling
+ * These are intentionally not evaluated at module load or build time. Calling
  * them only at request time keeps `next build` working without a database
  * (the public demo is built once and configured via Space secrets at runtime).
  */
