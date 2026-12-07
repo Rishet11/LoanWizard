@@ -18,6 +18,8 @@ from app.services.policy_engine import SOFT_FLAG_RATE_ADJUSTMENTS
 
 BASE_RATE_BY_BAND = {"low": 12.5, "medium": 15.0, "high": 18.5}
 AMOUNT_CAP_BY_BAND = {"low": 2_000_000, "medium": 1_500_000, "high": 750_000}
+FRAUD_SURCHARGE_THRESHOLD = 0.4
+HIGH_FRAUD_SURCHARGE_THRESHOLD = 0.6
 
 REASON_CODE_LABELS = {
     "monthly_income": ("STABLE_INCOME", "Stable monthly income"),
@@ -93,9 +95,9 @@ class OfferBuilder:
             rate += SOFT_FLAG_RATE_ADJUSTMENTS.get(rule, 0.0)
 
         # Fraud surcharge
-        if fraud and fraud.fraud_score > 0.6:
+        if fraud and fraud.fraud_score > HIGH_FRAUD_SURCHARGE_THRESHOLD:
             rate += 1.5
-        elif fraud and fraud.fraud_score > 0.4:
+        elif fraud and fraud.fraud_score > FRAUD_SURCHARGE_THRESHOLD:
             rate += 0.75
 
         # Persona tweaks

@@ -10,6 +10,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 EVENT_STREAM_URL = os.getenv("EVENT_STREAM_URL", "")
+FRAUD_ALERT_THRESHOLD = 0.7
 
 _redis_client = None
 
@@ -57,5 +58,5 @@ def emit_decision(session_id: str, tenant_id: str, request_dict: dict, offer_dic
 
 
 def emit_fraud_alert(session_id: str, fraud_score: float, signals: list[str]) -> None:
-    if fraud_score > 0.7:
+    if fraud_score > FRAUD_ALERT_THRESHOLD:
         emit("frauds", {"session_id": session_id, "fraud_score": fraud_score, "signals": signals})

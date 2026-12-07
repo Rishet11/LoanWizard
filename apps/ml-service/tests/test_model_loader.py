@@ -1,4 +1,6 @@
 """Tests for versioned model loading used by decision replay."""
+import pytest
+
 from app.schemas import CVSignalsSummary, FormData
 from app.services.fraud_scorer import VERSION as FRAUD_VERSION
 from app.services.risk_scorer import VERSION as RISK_VERSION
@@ -21,6 +23,7 @@ BUREAU = {"cibil_score_proxy": 760, "existing_loans": 0, "default_history": Fals
 
 
 def test_current_version_is_exact_match():
+    pytest.importorskip("tensorflow")  # an exact match means the archived Keras model loaded
     scorer, exact = risk_scorer_for_version(RISK_VERSION)
     assert exact is True
     assert scorer is not None
@@ -55,6 +58,7 @@ def test_archived_risk_model_loads_and_scores():
 
 
 def test_fraud_current_version_exact():
+    pytest.importorskip("tensorflow")  # an exact match means the archived Keras model loaded
     scorer, exact = fraud_scorer_for_version(FRAUD_VERSION)
     assert exact is True
     assert scorer is not None

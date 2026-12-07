@@ -21,7 +21,7 @@ Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
 |---|---|---|
 | Functional Prototype / MVP | ✅ Ready | Scripted web flow is live; perception, ML, offer, and admin paths run locally |
 | Source Code | ✅ Ready | This monorepo (web, ml-service, perception, contracts); MIT `LICENSE` |
-| Technical Documentation | ✅ Ready | `docs/technical-documentation.pdf` (+ `README.md`, `QNA.md`, `docs/DEPLOYMENT.md`, this file) |
+| Technical Documentation | ✅ Ready | `docs/technical-documentation.pdf` (+ `README.md`, `docs/hackathon/QNA.md`, `docs/DEPLOYMENT.md`, this file) |
 | Presentation Deck (PDF) | ✅ Ready | `docs/presentation-deck.pdf` (12 slides, in the repo) + the Drive folder above |
 | Architecture Diagram | ✅ Ready | `docs/architecture-current.pdf` (as built) + `docs/architecture-target.pdf` (target platform) |
 | Demo Video | ✅ Ready | In the Google Drive folder linked above |

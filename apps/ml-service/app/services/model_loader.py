@@ -13,8 +13,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.deps import get_fraud_scorer, get_risk_scorer
-from app.services.fraud_scorer import VERSION as FRAUD_VERSION, FraudScorer
-from app.services.risk_scorer import VERSION as RISK_VERSION, RiskScorer
+from app.services.fraud_scorer import FraudScorer
+from app.services.risk_scorer import RiskScorer
 
 _MODELS_DIR = Path(__file__).parent.parent / "models"
 RISK_ARCHIVE = _MODELS_DIR / "risk_mlp" / "archive"
@@ -36,18 +36,17 @@ def _load_archived_fraud(version: str) -> FraudScorer:
 
 
 def risk_scorer_for_version(version: str | None) -> tuple[RiskScorer, bool]:
-    """Return (scorer, exact_match). exact_match is False when we had to fall
-    back to the current production model because the version wasn't archived."""
-    if not version or version == RISK_VERSION:
-        return get_risk_scorer(), version == RISK_VERSION
-    if (RISK_ARCHIVE / version).exists():
-        return _load_archived_risk(version), True
+    """Use the archived risk model when it can be loaded."""
+    if version and (RISK_ARCHIVE / version).is_dir():
+        scorer = _load_archived_risk(version)
+        if scorer.is_loaded:
+            return scorer, True
     return get_risk_scorer(), False
 
 
 def fraud_scorer_for_version(version: str | None) -> tuple[FraudScorer, bool]:
-    if not version or version == FRAUD_VERSION:
-        return get_fraud_scorer(), version == FRAUD_VERSION
-    if (FRAUD_ARCHIVE / version).exists():
-        return _load_archived_fraud(version), True
+    if version and (FRAUD_ARCHIVE / version).is_dir():
+        scorer = _load_archived_fraud(version)
+        if scorer.is_loaded:
+            return scorer, True
     return get_fraud_scorer(), False
