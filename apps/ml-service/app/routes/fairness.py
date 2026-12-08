@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from random import Random
 
 from fastapi import APIRouter
 
@@ -35,7 +36,9 @@ def _run_cohort() -> FairnessReport:
 
     emp_types = ["salaried", "self_employed", "business_owner", "unemployed", "retired"]
     age_buckets = [(21, 30), (31, 45), (46, 65)]
-    incomes = [20_000, 40_000, 75_000, 150_000]
+    incomes = [12_000, 40_000, 75_000, 150_000]
+    loan_multipliers = (4, 8, 12, 16, 20)
+    rng = Random(42)
 
     by_employment: dict[str, list[bool]] = {e: [] for e in emp_types}
     by_age: dict[str, list[bool]] = {}
@@ -52,7 +55,7 @@ def _run_cohort() -> FairnessReport:
                     name=f"test_{emp}_{income}_{age}",
                     employment_type=emp,
                     monthly_income=float(income),
-                    loan_amount_requested=float(income * 8),
+                    loan_amount_requested=float(income * rng.choice(loan_multipliers)),
                     purpose="home",
                     declared_age=age,
                 )

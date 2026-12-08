@@ -11,6 +11,8 @@ Both Keras models train on synthetic data. They use no observed borrower default
 
 Use these models to exercise the prototype's scoring, offer, and audit paths. Evaluation measures how well the models approximate the synthetic labeling rules. It cannot establish default prediction, fraud detection, calibration, or fairness for real applicants. The risk score has no empirical default probability behind it. Keep these models out of real lending and identity decisions.
 
+Neither the training nor evaluation draws trigger the low-liveness or age-gap fraud rules. The reported fraud metrics do not cover those two rules.
+
 ## Metrics
 
 Run `python scripts/evaluate_models.py` from the ML service directory. The script loads the committed Keras models and their saved scalers. The training scripts did not save their random validation splits, so evaluation uses fresh synthetic draws with separate fixed seeds. The script prints a table and writes `models/metrics.json`. CI uploads that file as `synthetic-model-metrics`. [Evaluator](scripts/evaluate_models.py) · [CI workflow](../../.github/workflows/ci.yml)

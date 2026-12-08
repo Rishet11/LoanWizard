@@ -43,7 +43,8 @@ The offer diff includes reason codes and omits the new run's timestamp.
 Snapshots record model versions even when scoring falls back to heuristics.
 
 `GET /drift/{feature}` reports the population stability index (`psi`) for
-features with a synthetic baseline. It returns `null` when no baseline exists.
+features with a synthetic baseline. It returns `null` until the feature window
+has at least 100 observations. It also returns `null` when no baseline exists.
 `GET /fairness/report` compares cohorts to the highest approval rate within
 each grouping. It flags ratios below 0.8 and returns `null` ratios when that
 grouping has no approvals.

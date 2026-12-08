@@ -1,6 +1,21 @@
 import pytest
 
+from app.routes import fairness
 from app.routes.fairness import _summarize_cohorts
+from app.services.persona_classifier import PersonaClassifier
+from app.services.risk_scorer import RiskScorer
+
+
+def test_fairness_report_has_mixed_approval_rates(monkeypatch):
+    monkeypatch.setattr(fairness, "get_risk_scorer", RiskScorer)
+    monkeypatch.setattr(fairness, "get_persona_classifier", PersonaClassifier)
+
+    report = fairness.fairness_report()
+    rates = [*report.by_employment.values(), *report.by_age_bucket.values()]
+
+    assert rates and all(0 < rate < 1 for rate in rates)
+    assert report.disparate_impact_ratio < 1
+    assert fairness.fairness_report() == report
 
 
 def test_disparate_impact_uses_highest_cohort_approval_rate():
