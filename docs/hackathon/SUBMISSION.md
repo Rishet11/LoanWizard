@@ -105,8 +105,9 @@ on Firefox, so use Chrome for the live camera demo (the Whisper fallback covers 
 3. Processing → **Offer card**: rate, EMI, weighted reason codes, plain-language narrative.
 4. Complete the demo and download the prototype offer summary.
 5. `/admin` → session timeline + evidence, **fairness** and **drift** dashboards, and a
-   one-click **decision replay**. It rebuilds the request and calls `POST /offer`
-   with the current models. For frozen-snapshot replay, call `POST /decisions/{id}/replay`.
+   one-click **decision replay**. It rebuilds the request. In real mode, it calls
+   `POST /offer` with the current models. In mock mode, it returns the preset demo
+   offer for the session. For frozen-snapshot replay, call `POST /decisions/{id}/replay`.
 6. (Optional) Local real-camera mode and local ML `/docs` to inspect the model routes.
 
 ---

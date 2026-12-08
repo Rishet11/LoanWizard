@@ -7,6 +7,7 @@ archive cannot be used, replay falls back to the current scorer.
 """
 from __future__ import annotations
 
+import zlib
 from functools import lru_cache
 from pathlib import Path
 from zipfile import BadZipFile
@@ -28,7 +29,7 @@ def _has_valid_scaler(path: Path, feature_count: int) -> bool:
     try:
         with np.load(path, allow_pickle=False) as data:
             mean, scale = data["mean"], data["scale"]
-    except (OSError, ValueError, TypeError, KeyError, EOFError, BadZipFile):
+    except (OSError, ValueError, TypeError, KeyError, EOFError, BadZipFile, zlib.error):
         return False
 
     return bool(

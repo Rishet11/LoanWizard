@@ -1,4 +1,5 @@
 """Tests for versioned model loading used by decision replay."""
+from struct import unpack_from
 from unittest.mock import Mock
 
 import numpy as np
@@ -36,6 +37,7 @@ def test_replay_requires_valid_archived_scaler(monkeypatch, tmp_path, model, sca
     version = "test-version"
     archive = tmp_path / version
     archive.mkdir()
+    scaler_path = archive / scaler_name
     archived = Mock(is_loaded=True)
     current = Mock()
     select_scorer = getattr(model_loader, f"{model}_scorer_for_version")
@@ -45,11 +47,20 @@ def test_replay_requires_valid_archived_scaler(monkeypatch, tmp_path, model, sca
 
     assert select_scorer(version) == (current, False)
 
-    np.savez(archive / scaler_name, mean=np.zeros(feature_count), scale=np.zeros(feature_count))
+    np.savez(scaler_path, mean=np.zeros(feature_count), scale=np.zeros(feature_count))
     assert select_scorer(version) == (current, False)
 
-    np.savez(archive / scaler_name, mean=np.zeros(feature_count), scale=np.ones(feature_count))
+    np.savez_compressed(scaler_path, mean=np.zeros(feature_count), scale=np.ones(feature_count))
     assert select_scorer(version) == (archived, True)
+
+    damaged = bytearray(scaler_path.read_bytes())
+    # The first ZIP member's compressed data follows its 30-byte header, filename, and extra field.
+    filename_size, extra_size = unpack_from("<HH", damaged, 26)
+    compressed_offset = 30 + filename_size + extra_size
+    # Set the first DEFLATE block type to the reserved value (3).
+    damaged[compressed_offset] |= 0b110
+    scaler_path.write_bytes(damaged)
+    assert select_scorer(version) == (current, False)
 
 
 def test_current_version_is_exact_match():

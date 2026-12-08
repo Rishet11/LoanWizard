@@ -12,9 +12,12 @@ def test_fairness_report_has_mixed_approval_rates(monkeypatch):
 
     report = fairness.fairness_report()
     rates = [*report.by_employment.values(), *report.by_age_bucket.values()]
+    impacts = [*report.disparate_impact_by_employment.values(), *report.disparate_impact_by_age_bucket.values()]
 
-    assert rates and all(0 < rate < 1 for rate in rates)
-    assert report.disparate_impact_ratio < 1
+    assert len(rates) == len(impacts) == 8
+    assert all(0 < rate < 1 for rate in rates)
+    assert report.disparate_impact_ratio == 1.0
+    assert all(not impact.flagged for impact in impacts)
     assert fairness.fairness_report() == report
 
 
