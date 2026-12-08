@@ -2,21 +2,22 @@
 from __future__ import annotations
 
 import copy
-import logging
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy.orm import Session
 
 from app.db.models import DecisionSnapshot
 from app.deps import (
     DbDep,
+    NarratorDep,
     OfferBuilderDep,
     PersonaDep,
     PolicyDep,
     BureauDep,
 )
-from app.services.model_loader import risk_scorer_for_version
+from app.services.fraud_scorer import VERSION as FRAUD_VERSION
+from app.services.model_loader import fraud_scorer_for_version, risk_scorer_for_version
+from app.services.model_registry import get_registry
 from app.services.risk_scorer import VERSION as RISK_VERSION
 from app.routes.debug import _infer_geo_tier
 from app.schemas import (
@@ -25,12 +26,12 @@ from app.schemas import (
     DiffEntry,
     FormData,
     GeoPoint,
+    ModelVersions,
     OfferRequest,
     ReplayRequest,
     ReplayResponse,
 )
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/decisions")
 
 
@@ -57,17 +58,21 @@ def _compute_diff(original: dict, replayed: dict) -> list[DiffEntry]:
 
 def _run_pipeline(
     req: OfferRequest,
-    risk_scorer, policy_engine, persona_clf, offer_builder, bureau,
+    risk_scorer, fraud_scorer, policy_engine, persona_clf, offer_builder, narrator, bureau,
+    model_versions: ModelVersions,
 ) -> dict:
     bureau_data = bureau.get(req.form_data.name or "unknown")
     geo_tier = _infer_geo_tier(req)
     policy = policy_engine.evaluate(req.form_data, req.cv_signals_summary, bureau_data)
     risk = risk_scorer.score(req.form_data, req.cv_signals_summary, bureau_data, geo_tier)
     persona = persona_clf.classify(req.form_data, bureau_data, req.transcript_snippets)
+    fraud = fraud_scorer.score(req.form_data, req.cv_signals_summary, req.device_fingerprint, geo_tier)
     offer = offer_builder.build(
         session_id=req.session_id, form=req.form_data,
         policy=policy, risk=risk, persona=persona,
+        fraud=fraud, model_versions=model_versions,
     )
+    offer.reason_narrative = narrator.narrate(offer, req.form_data, risk, policy, bureau_data)
     return {
         "offer": offer.model_dump(),
         "risk_band": risk.risk_band,
@@ -86,6 +91,7 @@ def replay_decision(
     policy_engine: PolicyDep,
     persona_clf: PersonaDep,
     offer_builder: OfferBuilderDep,
+    narrator: NarratorDep,
     bureau: BureauDep,
 ) -> ReplayResponse:
     snap = db.query(DecisionSnapshot).filter(DecisionSnapshot.decision_id == decision_id).first()
@@ -114,28 +120,33 @@ def replay_decision(
             device_fingerprint=DeviceFingerprint(**data["device_fingerprint"]) if data.get("device_fingerprint") else None,
         )
 
-    original_req = _build_req(frozen)
     replayed_req = _build_req(merged)
 
-    # Replay on the EXACT risk model version that produced the decision, falling
-    # back to the current production model (flagged) if it isn't archived.
     recorded_versions = snap.model_versions_at_decision or {}
     recorded_risk_version = recorded_versions.get("risk")
-    versioned_scorer, exact_model_match = risk_scorer_for_version(recorded_risk_version)
-    model_version_used = recorded_risk_version if exact_model_match else RISK_VERSION
+    recorded_fraud_version = recorded_versions.get("fraud")
+    risk_scorer, exact_risk = risk_scorer_for_version(recorded_risk_version)
+    fraud_scorer, exact_fraud = fraud_scorer_for_version(recorded_fraud_version)
+    versions = ModelVersions(
+        risk=recorded_risk_version if exact_risk and recorded_risk_version else RISK_VERSION,
+        fraud=recorded_fraud_version if exact_fraud and recorded_fraud_version else FRAUD_VERSION,
+        persona_rules=get_registry().versions().get("persona", "1.0.0"),
+    )
 
     original_result = snap.output_snapshot
-    replayed_result = _run_pipeline(replayed_req, versioned_scorer, policy_engine, persona_clf, offer_builder, bureau)
+    replayed_result = _run_pipeline(
+        replayed_req, risk_scorer, fraud_scorer, policy_engine, persona_clf, offer_builder, narrator, bureau, versions,
+    )
 
     diff = _compute_diff(
-        {k: v for k, v in original_result.get("offer", {}).items() if k not in ("generated_at", "reason_codes")},
-        {k: v for k, v in replayed_result.get("offer", {}).items() if k not in ("generated_at", "reason_codes")},
+        {k: v for k, v in original_result.get("offer", {}).items() if k != "generated_at"},
+        {k: v for k, v in replayed_result.get("offer", {}).items() if k != "generated_at"},
     )
 
     return ReplayResponse(
         original=original_result,
         replayed=replayed_result,
         diff=diff,
-        model_version_used=model_version_used,
-        exact_model_match=exact_model_match,
+        model_version_used=versions.risk,
+        exact_model_match=exact_risk and exact_fraud,
     )

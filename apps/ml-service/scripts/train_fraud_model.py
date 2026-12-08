@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
@@ -17,10 +16,8 @@ SCALER_PATH = MODEL_DIR / "fraud_scaler.npz"
 N = 10_000
 
 
-def run():
-    import tensorflow as tf  # type: ignore
-
-    rng = np.random.default_rng(99)
+def generate_fraud_data(seed: int) -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(seed)
 
     canvas_hash_cohort_size = rng.integers(1, 20, size=N)
     session_age_sec = rng.exponential(scale=300, size=N).clip(10, 3600)
@@ -56,6 +53,13 @@ def run():
         min_liveness, avg_liveness, face_present_ratio, texture_score_avg,
         ua_entropy, income_to_loan_ratio, declared_age_minus_cv_age, geo_tier,
     ]).astype(np.float32)
+    return X, fraud_label
+
+
+def run():
+    import tensorflow as tf  # type: ignore
+
+    X, fraud_label = generate_fraud_data(seed=99)
 
     mean = X.mean(axis=0)
     scale = X.std(axis=0) + 1e-9

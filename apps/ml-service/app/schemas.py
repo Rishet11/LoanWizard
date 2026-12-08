@@ -175,9 +175,7 @@ class ReplayResponse(BaseModel):
     original: dict[str, Any]
     replayed: dict[str, Any]
     diff: list[DiffEntry]
-    # Which risk model version the replay actually ran on, and whether that is the
-    # exact model recorded at decision time (False = archived weights unavailable,
-    # so the current production model was used as a fallback).
+    # Risk version used and whether both archived models loaded for replay.
     model_version_used: Optional[str] = None
     exact_model_match: bool = True
 
@@ -205,6 +203,7 @@ class DriftStats(BaseModel):
     std: float
     p50: float
     p99: float
+    psi: float | None = None
 
 
 class DriftBaseline(BaseModel):
@@ -219,7 +218,14 @@ class DriftBaseline(BaseModel):
 
 # ---- fairness ----
 
+class CohortImpact(BaseModel):
+    disparate_impact_ratio: float | None
+    flagged: bool
+
+
 class FairnessReport(BaseModel):
     by_employment: dict[str, float]
     by_age_bucket: dict[str, float]
     disparate_impact_ratio: float
+    disparate_impact_by_employment: dict[str, CohortImpact]
+    disparate_impact_by_age_bucket: dict[str, CohortImpact]

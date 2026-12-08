@@ -6,14 +6,13 @@ app_port: 3000
 
 # LoanWizard
 
+[![CI](https://github.com/Rishet11/LoanWizard/actions/workflows/ci.yml/badge.svg)](https://github.com/Rishet11/LoanWizard/actions/workflows/ci.yml)
+
 A prototype for testing a video-first loan application flow for India.
 
 [Open the public web demo](https://rishet11-loanwizard-web.hf.space/)
 
-The public demo uses scripted browser perception and a mock offer so reviewers can complete
-the flow without a webcam, database, or model server. This repository also contains the local
-camera path, a FastAPI scoring service with committed Keras models, and an audit schema for
-replaying decisions.
+The public demo replays scripted perception events and returns a mock offer.
 
 There is currently no public ML endpoint. Run the ML service locally to inspect or test the
 scoring pipeline.
@@ -60,6 +59,12 @@ FastAPI scoring service
        v
 PostgreSQL audit records and decision snapshots
 ```
+
+## Scoring models
+
+The Keras models train on synthetic data. A formula generates the risk score targets, and
+rules generate the fraud labels. See the [model card](apps/ml-service/MODEL_CARD.md) for the
+label definitions, evaluation steps, and limits.
 
 ## Quick start
 
@@ -161,8 +166,8 @@ security testing, privacy review, record-retention controls, monitoring, and reg
 - [Presentation deck](docs/presentation-deck.pdf)
 - [Current architecture](docs/architecture-current.pdf)
 - [Target architecture](docs/architecture-target.pdf)
-- [Reviewer questions](QNA.md)
+- [Reviewer questions](docs/hackathon/QNA.md)
 - [Deployment runbook](docs/DEPLOYMENT.md)
-- [Submission notes](SUBMISSION.md)
+- [Submission notes](docs/hackathon/SUBMISSION.md)
 
 The PDFs in `docs/` are generated from the HTML sources in `docs/src/`.

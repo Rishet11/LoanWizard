@@ -34,11 +34,20 @@ curl https://<space-host>/drift/monthly_income/baseline
 
 ## Decision replay on the exact model version
 
-Each decision is stamped with the model versions that produced it, and the
-weights for each version are archived under `app/models/*/archive/<version>/`.
-`POST /decisions/{id}/replay` loads the archived risk model matching the
-decision's recorded version (response field `exact_model_match`), so a replay
-reflects the model as it was, not whatever is currently deployed.
+Each snapshot records the model versions used for the decision.
+`POST /decisions/{id}/replay` loads the recorded risk and fraud models from
+`app/models/*/archive/<version>/`. `exact_model_match` indicates whether both
+archived models loaded. Replay uses the current bureau, policy, persona, and
+narrator configuration, so changes to those components can change the output.
+The offer diff includes reason codes and omits the new run's timestamp.
+Snapshots record model versions even when scoring falls back to heuristics.
+
+`GET /drift/{feature}` reports the population stability index (`psi`) for
+features with a synthetic baseline. It returns `null` until the feature window
+has at least 100 observations. It also returns `null` when no baseline exists.
+`GET /fairness/report` compares cohorts to the highest approval rate within
+each grouping. It flags ratios below 0.8 and returns `null` ratios when that
+grouping has no approvals.
 
 ## Optional: server-side speech-to-text (`POST /transcribe`)
 

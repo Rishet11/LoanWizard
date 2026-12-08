@@ -1,21 +1,17 @@
 """Generate ~10k rows of synthetic loan applicant data and save to data/synthetic.csv."""
 from __future__ import annotations
 
-import os
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT))
-
-np.random.seed(42)
 N = 10_000
 
-def run():
-    rng = np.random.default_rng(42)
+
+def generate_risk_data(seed: int) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
 
     monthly_income = rng.lognormal(mean=10.7, sigma=0.5, size=N).clip(10_000, 500_000)
     loan_amount = rng.lognormal(mean=13.0, sigma=0.6, size=N).clip(50_000, 2_000_000)
@@ -56,7 +52,7 @@ def run():
     noise = rng.normal(0, 0.03, size=N)
     default_probability = np.clip(base + noise, 0.0, 1.0)
 
-    df = pd.DataFrame({
+    return pd.DataFrame({
         "monthly_income": monthly_income,
         "loan_amount_requested": loan_amount,
         "loan_to_income_ratio": loan_to_income_ratio,
@@ -72,6 +68,9 @@ def run():
         "default_probability": default_probability,
     })
 
+
+def run():
+    df = generate_risk_data(seed=42)
     out_dir = ROOT / "data"
     out_dir.mkdir(exist_ok=True)
     out_path = out_dir / "synthetic.csv"

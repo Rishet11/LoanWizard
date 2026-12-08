@@ -1,5 +1,14 @@
 """Tests for versioned model loading used by decision replay."""
+from struct import unpack_from
+from unittest.mock import Mock
+
+import numpy as np
+import pytest
+
+from app.models.fraud_mlp.features import FRAUD_FEATURE_NAMES
+from app.models.risk_mlp.features import FEATURE_NAMES
 from app.schemas import CVSignalsSummary, FormData
+from app.services import model_loader
 from app.services.fraud_scorer import VERSION as FRAUD_VERSION
 from app.services.risk_scorer import VERSION as RISK_VERSION
 from app.services.model_loader import (
@@ -20,7 +29,42 @@ CV = CVSignalsSummary(avg_age_estimate=29, avg_liveness=0.94, min_liveness=0.82,
 BUREAU = {"cibil_score_proxy": 760, "existing_loans": 0, "default_history": False}
 
 
+@pytest.mark.parametrize(("model", "scaler_name", "feature_count"), [
+    ("risk", "scaler_params.npz", len(FEATURE_NAMES)),
+    ("fraud", "fraud_scaler.npz", len(FRAUD_FEATURE_NAMES)),
+])
+def test_replay_requires_valid_archived_scaler(monkeypatch, tmp_path, model, scaler_name, feature_count):
+    version = "test-version"
+    archive = tmp_path / version
+    archive.mkdir()
+    scaler_path = archive / scaler_name
+    archived = Mock(is_loaded=True)
+    current = Mock()
+    select_scorer = getattr(model_loader, f"{model}_scorer_for_version")
+    monkeypatch.setattr(model_loader, f"{model.upper()}_ARCHIVE", tmp_path)
+    monkeypatch.setattr(model_loader, f"_load_archived_{model}", Mock(return_value=archived))
+    monkeypatch.setattr(model_loader, f"get_{model}_scorer", Mock(return_value=current))
+
+    assert select_scorer(version) == (current, False)
+
+    np.savez(scaler_path, mean=np.zeros(feature_count), scale=np.zeros(feature_count))
+    assert select_scorer(version) == (current, False)
+
+    np.savez_compressed(scaler_path, mean=np.zeros(feature_count), scale=np.ones(feature_count))
+    assert select_scorer(version) == (archived, True)
+
+    damaged = bytearray(scaler_path.read_bytes())
+    # The first ZIP member's compressed data follows its 30-byte header, filename, and extra field.
+    filename_size, extra_size = unpack_from("<HH", damaged, 26)
+    compressed_offset = 30 + filename_size + extra_size
+    # Set the first DEFLATE block type to the reserved value (3).
+    damaged[compressed_offset] |= 0b110
+    scaler_path.write_bytes(damaged)
+    assert select_scorer(version) == (current, False)
+
+
 def test_current_version_is_exact_match():
+    pytest.importorskip("tensorflow")  # an exact match means the archived Keras model loaded
     scorer, exact = risk_scorer_for_version(RISK_VERSION)
     assert exact is True
     assert scorer is not None
@@ -55,6 +99,7 @@ def test_archived_risk_model_loads_and_scores():
 
 
 def test_fraud_current_version_exact():
+    pytest.importorskip("tensorflow")  # an exact match means the archived Keras model loaded
     scorer, exact = fraud_scorer_for_version(FRAUD_VERSION)
     assert exact is True
     assert scorer is not None

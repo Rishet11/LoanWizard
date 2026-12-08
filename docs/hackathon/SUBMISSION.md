@@ -21,7 +21,7 @@ Submit via **both** the Unstop dashboard (ZIP) and the Google Form.
 |---|---|---|
 | Functional Prototype / MVP | ✅ Ready | Scripted web flow is live; perception, ML, offer, and admin paths run locally |
 | Source Code | ✅ Ready | This monorepo (web, ml-service, perception, contracts); MIT `LICENSE` |
-| Technical Documentation | ✅ Ready | `docs/technical-documentation.pdf` (+ `README.md`, `QNA.md`, `docs/DEPLOYMENT.md`, this file) |
+| Technical Documentation | ✅ Ready | `docs/technical-documentation.pdf` (+ `README.md`, `docs/hackathon/QNA.md`, `docs/DEPLOYMENT.md`, this file) |
 | Presentation Deck (PDF) | ✅ Ready | `docs/presentation-deck.pdf` (12 slides, in the repo) + the Drive folder above |
 | Architecture Diagram | ✅ Ready | `docs/architecture-current.pdf` (as built) + `docs/architecture-target.pdf` (target platform) |
 | Demo Video | ✅ Ready | In the Google Drive folder linked above |
@@ -105,7 +105,9 @@ on Firefox, so use Chrome for the live camera demo (the Whisper fallback covers 
 3. Processing → **Offer card**: rate, EMI, weighted reason codes, plain-language narrative.
 4. Complete the demo and download the prototype offer summary.
 5. `/admin` → session timeline + evidence, **fairness** and **drift** dashboards, and a
-   one-click **decision replay** on the frozen snapshot.
+   one-click **decision replay**. It rebuilds the request. In real mode, it calls
+   `POST /offer` with the current models. In mock mode, it returns the preset demo
+   offer for the session. For frozen-snapshot replay, call `POST /decisions/{id}/replay`.
 6. (Optional) Local real-camera mode and local ML `/docs` to inspect the model routes.
 
 ---
